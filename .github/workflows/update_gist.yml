@@ -2,12 +2,6 @@ name: Update Holiday Gist
 
 on:
   workflow_dispatch: # 仅保留手动触发按钮
-    # (可选) 你可以添加输入参数，点击 Run workflow 时可以输入新的 Gist ID
-    inputs:
-      custom_gist_id:
-        description: '可选：输入要更新的 Gist ID (留空则使用 Secret 中的 ID)'
-        required: false
-        default: ''
 
 jobs:
   update-gist:
@@ -28,4 +22,4 @@ jobs:
         env:
           GIST_ID: ${{ secrets.GIST_ID }}
           GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
-        run: python calendar.py
+        run: python my_calendar.py
