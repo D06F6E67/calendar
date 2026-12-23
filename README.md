@@ -11,11 +11,11 @@
 
 ## 发布
 
-在仓库 Settings → Pages → Build and deployment 中选择 **GitHub Actions**。工作流只向 Pages 发布两个 ICS 文件，不写回 main。
+在仓库 Settings → Pages → Build and deployment 中选择 **GitHub Actions**。仓库需允许工作流使用内置 GITHUB_TOKEN 写入 main。测试通过后，工作流将有变化的 ICS 文件提交到 main，再将两份日历部署到 Pages。内容未变时跳过提交，仍可重新部署。
 
-首次发布请在 Actions → Update calendars → Run workflow 中选择 main 和默认的 **all**，生成并发布两份日历。推送代码不会触发部署。
+推送工作流文件的变更到 main 会触发一次更新。仓库中任一日历缺失或为空时，自动生成两份日历。仅提交 ICS 文件不会重复触发工作流。
 
-每年 6 月 1 日同时生成两份日历，其他月份仅生成综合日历。手动选择 almanac 或 calendar 也可单独更新。单独更新时会从 Pages 下载另一份已发布的文件，一起验证后再部署。若旧文件缺失，请运行 all。
+每年 6 月 1 日同时生成两份日历，其他月份仅生成综合日历。修改工作流也会更新综合日历。可在 Actions → Update calendars → Run workflow 选择 main 和 all、almanac 或 calendar 手动运行。单独更新时沿用 main 中的另一份文件。
 
 ## 本地运行
 
