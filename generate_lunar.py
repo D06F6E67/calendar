@@ -13,8 +13,10 @@ from my_calendar import CHINA, DAY, TERMS, make_event, new_calendar, save
 
 ROOT = Path(__file__).resolve().parent
 SCHEDULE = re.compile(r"「([^」]+) (假期|补班)」")
-EXTRA = {(12, 23): "北方小年", (12, 24): "南方小年",
-         (10, 1): "寒衣节", (10, 15): "下元节"}
+# iTab 在 Tyme 的公历节日之外单独添加的日期。
+SOLAR_EXTRA = {(10, 31): "万圣夜", (11, 1): "万圣节",
+               (12, 24): "平安夜", (12, 25): "圣诞节"}
+LUNAR_EXTRA = {(12, 23): "北小年", (12, 24): "南小年"}
 
 
 def schedule(source, years):
@@ -57,6 +59,20 @@ def activities(items):
     return "、".join(item.get_name() for item in items) or "无"
 
 
+def solar_festivals(day, solar):
+    festival = solar.get_festival()
+    if festival:
+        yield festival.get_name()
+    extra = SOLAR_EXTRA.get((day.month, day.day))
+    if extra:
+        yield extra
+    if day.weekday() == 6:
+        if day.month == 5 and 8 <= day.day <= 14:
+            yield "母亲节"
+        if day.month == 6 and 15 <= day.day <= 21:
+            yield "父亲节"
+
+
 def generate(year, source=ROOT / "calendar.ics"):
     years = (year, year + 1)
     shifts = schedule(source, years)
@@ -83,10 +99,11 @@ def generate(year, source=ROOT / "calendar.ics"):
                 name = term.get_solar_term().get_name()
                 terms.append(name)
                 labels.append(name)
+            labels.extend(solar_festivals(day, solar))
             festival = lunar.get_festival()
-            if festival and festival.get_name().removesuffix("节") not in labels:
+            if festival and festival.get_name() not in labels:
                 labels.append(festival.get_name())
-            extra = EXTRA.get((month.get_month_with_leap(), lunar.get_day()))
+            extra = LUNAR_EXTRA.get((month.get_month_with_leap(), lunar.get_day()))
             if extra and extra not in labels:
                 labels.append(extra)
             if labels:
