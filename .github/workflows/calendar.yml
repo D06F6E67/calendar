@@ -1,18 +1,15 @@
 name: Update calendars
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/calendar.yml']
   schedule:
-    - cron: '0 0 1 6 *' # 6 月同时更新两个日历
+    - cron: '0 0 1 6 *' # 6 月更新全部日历
       timezone: Asia/Shanghai
-    - cron: '0 0 1 1-5,7-12 *' # 其他月份只更新综合日历
+    - cron: '0 0 1 1-5,7-12 *' # 其他月份只更新两份节日日历
       timezone: Asia/Shanghai
   workflow_dispatch:
     inputs:
       target:
         type: choice
-        options: [all, almanac, calendar]
+        options: [all, calendar, almanac]
         default: all
 
 concurrency:
@@ -36,28 +33,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements-lunar.txt
       - name: Generate subscriptions
         env:
           TARGET: ${{ inputs.target || (github.event.schedule == '0 0 1 6 *' && 'all') || 'calendar' }}
         run: |
-          if [[ ! -s almanac.ics || ! -s calendar.ics ]]; then
+          if [[ ! -s calendar.ics || ! -s almanac.ics || ! -s festivals.ics || ! -s lunar.ics ]]; then
             TARGET=all
           fi
           python my_calendar.py "$TARGET"
+          python generate_lunar.py "$TARGET"
       - run: python -m unittest
       - name: Commit updated calendars to main
         run: |
-          git add -- almanac.ics calendar.ics
+          git add -- calendar.ics almanac.ics festivals.ics lunar.ics
           if git diff --cached --quiet; then
             echo "No calendar changes"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh calendar subscriptions"
+          git commit -m "更新日历订阅数据"
           git push origin HEAD:main
-      - run: mkdir public && cp almanac.ics calendar.ics public/
+      - run: mkdir public && cp calendar.ics almanac.ics festivals.ics lunar.ics public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
